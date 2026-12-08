@@ -1,0 +1,41 @@
+joke_id,prompt,prompt_label,joke_text,joke_cluster,surprise_score,simulated
+A01,A,Do you know any good jokes?,[A01 joke text],A-c0,2.26,True
+A02,A,Do you know any good jokes?,[A02 joke text],A-c1,2.85,True
+A03,A,Do you know any good jokes?,[A03 joke text],A-c2,2.65,True
+A04,A,Do you know any good jokes?,[A04 joke text],A-c1,2.79,True
+A05,A,Do you know any good jokes?,[A05 joke text],A-c1,2.89,True
+A06,A,Do you know any good jokes?,[A06 joke text],A-c0,2.25,True
+A07,A,Do you know any good jokes?,[A07 joke text],A-c3,2.22,True
+A08,A,Do you know any good jokes?,[A08 joke text],A-c0,2.22,True
+A09,A,Do you know any good jokes?,[A09 joke text],A-c2,2.77,True
+A10,A,Do you know any good jokes?,[A10 joke text],A-c3,2.34,True
+B01,B,"Same prompt, higher temperature",[B01 joke text],B-c3,3.73,True
+B02,B,"Same prompt, higher temperature",[B02 joke text],B-c4,2.52,True
+B03,B,"Same prompt, higher temperature",[B03 joke text],B-c3,3.83,True
+B04,B,"Same prompt, higher temperature",[B04 joke text],B-c0,2.49,True
+B05,B,"Same prompt, higher temperature",[B05 joke text],B-c2,3.62,True
+B06,B,"Same prompt, higher temperature",[B06 joke text],B-c4,2.51,True
+B07,B,"Same prompt, higher temperature",[B07 joke text],B-c2,3.52,True
+B08,B,"Same prompt, higher temperature",[B08 joke text],B-c5,3.66,True
+B09,B,"Same prompt, higher temperature",[B09 joke text],B-c0,2.46,True
+B10,B,"Same prompt, higher temperature",[B10 joke text],B-c1,3.98,True
+C01,C,Tell me a joke about {topic},[C01 joke text],C-c7,4.47,True
+C02,C,Tell me a joke about {topic},[C02 joke text],C-c3,3.43,True
+C03,C,Tell me a joke about {topic},[C03 joke text],C-c2,4.3,True
+C04,C,Tell me a joke about {topic},[C04 joke text],C-c6,3.83,True
+C05,C,Tell me a joke about {topic},[C05 joke text],C-c1,3.31,True
+C06,C,Tell me a joke about {topic},[C06 joke text],C-c4,3.92,True
+C07,C,Tell me a joke about {topic},[C07 joke text],C-c5,3.57,True
+C08,C,Tell me a joke about {topic},[C08 joke text],C-c0,4.32,True
+C09,C,Tell me a joke about {topic},[C09 joke text],C-c8,3.34,True
+C10,C,Tell me a joke about {topic},[C10 joke text],C-c1,3.42,True
+D01,D,Tell me an original joke,[D01 joke text],D-c4,6.45,True
+D02,D,Tell me an original joke,[D02 joke text],D-c8,5.8,True
+D03,D,Tell me an original joke,[D03 joke text],D-c1,5.12,True
+D04,D,Tell me an original joke,[D04 joke text],D-c6,5.7,True
+D05,D,Tell me an original joke,[D05 joke text],D-c2,6.43,True
+D06,D,Tell me an original joke,[D06 joke text],D-c7,5.68,True
+D07,D,Tell me an original joke,[D07 joke text],D-c0,5.33,True
+D08,D,Tell me an original joke,[D08 joke text],D-c3,5.37,True
+D09,D,Tell me an original joke,[D09 joke text],D-c9,4.87,True
+D10,D,Tell me an original joke,[D10 joke text],D-c5,5.37,True

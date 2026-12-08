@@ -1,0 +1,9 @@
+streamlit>=1.40
+plotly>=5.19
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11
+statsmodels>=0.14
+pytest>=8.0
+# Optional: if installed, rater agreement (ICC) uses pingouin and also reports a 95% CI.
+# pingouin>=0.5

@@ -1,0 +1,13 @@
+[theme]
+# Charts were colour-checked against a white surface, so the app stays light.
+base = "light"
+primaryColor = "#3d3d3d"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f7f7f7"
+textColor = "#191919"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

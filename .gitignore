@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# LaTeX build files (main.pdf is kept)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+# Local settings
+.claude/settings.local.json
+.DS_Store
