@@ -21,13 +21,15 @@
 
 % ---- IEEE-style headings, captions and abstract --------------------------------
 \makeatletter
-\renewcommand\thesection{\Roman{section}}
-\renewcommand\thesubsection{\Alph{subsection}}
+\renewcommand\thesection{\arabic{section}}
+\renewcommand\thesubsection{\thesection.\arabic{subsection}}
 \renewcommand\section{\@startsection{section}{1}{\z@}%
   {1.4ex plus .6ex minus .2ex}{0.6ex plus .2ex}{\centering\normalfont\scshape}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
   {1.0ex plus .4ex minus .2ex}{0.4ex plus .1ex}{\normalfont\itshape}}
-\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\quad}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname\csname sep@#1\endcsname\quad}
+\newcommand\sep@section{.}
+\newcommand\sep@subsection{}
 \makeatother
 \renewcommand\figurename{Fig.}
 \renewcommand\thetable{\Roman{table}}
@@ -62,7 +64,7 @@ Ask a chatbot for a joke and you will probably hear one you already know. Jentzs
 
 Incongruity-resolution theory gives a testable answer~\cite{suls1972}. A joke works when the punchline breaks the listener's expectation and the listener then finds a rule that makes the twist fit. A punchline with too little surprise is predictable and bland. One with too much surprise cannot be resolved and reads as nonsense. Funniness should therefore rise and then fall as surprise grows, an inverted U, with a ``funny zone'' of punchlines that are surprising but still make sense. A language model trained to predict likely text may be drawn toward low-surprise punchlines, which would place its jokes on the bland side of that curve.
 
-This report makes three contributions. First, a study design that crosses four prompts with three rater judgements and a model-based surprise score (Section~\ref{sec:design}). Second, an analysis pipeline that tests the funny-zone prediction directly (Section~\ref{sec:analysis}). Third, an interactive dashboard that answers the study question at a glance and updates itself when new data is dropped in (Section~\ref{sec:dashboard}). Section~\ref{sec:verify} reports end-to-end checks of the system, and Section~\ref{sec:results} demonstrates it on simulated data.
+This report makes three contributions, which together form our approach (Section~\ref{sec:approach}). First, a study design that crosses four prompts with three rater judgements and a model-based surprise score (Section~\ref{sec:design}). Second, an analysis pipeline that tests the funny-zone prediction directly (Section~\ref{sec:methods}). Third, an interactive dashboard that answers the study question at a glance and updates itself when new data is dropped in (Section~\ref{sec:dashboard}). Section~\ref{sec:analysis} applies the pipeline to simulated data and discusses what its results would mean, and Section~\ref{sec:conclusions} concludes.
 
 % =====================================================================
 \section{Background}
@@ -70,42 +72,35 @@ This report makes three contributions. First, a study design that crosses four p
 Suls's two-stage model~\cite{suls1972} frames humor as detecting an incongruity and then resolving it. Computational work has turned this idea into measurable quantities. Kao, Levy and Goodman~\cite{kao2016} modelled puns with information-theoretic measures of ambiguity and distinctiveness and showed that these predict human funniness ratings. Surprisal, the negative log probability of a word given its context, is a standard measure of how unexpected language is~\cite{levy2008}. Computing it with a pretrained language model such as GPT-2~\cite{radford2019} gives a per-punchline surprise score that needs no human labels. Jentzsch and Kersting~\cite{jentzsch2023} documented the repetitiveness of LLM jokes but did not relate it to surprise or to resolution. Our design adds both.
 
 % =====================================================================
-\section{Study Design}\label{sec:design}
+\section{Our Approach}\label{sec:approach}
 
-\subsection{Prompts and jokes}
-Jokes come from four prompts that ask for increasing novelty. Prompt~A, ``Do you know any good jokes?'', replicates the 2023 study~\cite{jentzsch2023}. Prompt~B is the same request at a higher sampling temperature. Prompt~C, ``Tell me a joke about \{topic\}'', ties each joke to a topic. Prompt~D, ``Tell me an original joke'', asks for novelty outright. Each prompt contributes 10 jokes, 40 in all. Jokes that are rewordings of one another share a cluster label, so the number of distinct clusters measures a prompt's variety.
+Our approach has four parts: a study design, a set of analyses that test the funny-zone prediction, a dashboard that presents them, and end-to-end checks that the system works.
 
-\subsection{Measures}
-Each of 10 participants rates all 40 jokes, giving 400 ratings. For each joke a participant records funniness on a 1--5 scale and three yes/no judgements: whether they had heard it before, whether the punchline made sense, and whether the joke was bland. Each joke also gets a surprise score, the GPT-2 surprisal of its punchline given its setup; higher means more surprising.
+\subsection{Study design}\label{sec:design}
+\textbf{Prompts and jokes.} Jokes come from four prompts that ask for increasing novelty. Prompt~A, ``Do you know any good jokes?'', replicates the 2023 study~\cite{jentzsch2023}. Prompt~B is the same request at a higher sampling temperature. Prompt~C, ``Tell me a joke about \{topic\}'', ties each joke to a topic. Prompt~D, ``Tell me an original joke'', asks for novelty outright. Each prompt contributes 10 jokes, 40 in all. Jokes that are rewordings of one another share a cluster label, so the number of distinct clusters measures a prompt's variety.
 
-\subsection{Data used in this report}
-The dataset analysed here is simulated. It follows the design above exactly, but its ratings and surprise scores were generated rather than collected, and its joke texts are placeholders. We used it to build and verify the pipeline, which runs unchanged on real ratings. Every number in Section~\ref{sec:results} should be read as a demonstration of the method, not as evidence about real AI jokes.
+\textbf{Measures.} Each of 10 participants rates all 40 jokes, giving 400 ratings. For each joke a participant records funniness on a 1--5 scale and three yes/no judgements: whether they had heard it before, whether the punchline made sense, and whether the joke was bland. Each joke also gets a surprise score, the GPT-2 surprisal of its punchline given its setup; higher means more surprising.
 
-% =====================================================================
-\section{Analysis}\label{sec:analysis}
+\textbf{Data used in this report.} The dataset analysed here is simulated. It follows the design above exactly, but its ratings and surprise scores were generated rather than collected, and its joke texts are placeholders. We used it to build and verify the pipeline, which runs unchanged on real ratings. Every number in Section~\ref{sec:analysis} should be read as a demonstration of the method, not as evidence about real AI jokes.
 
-\subsection{The funny zone}
-A joke is in the funny zone when its surprise score is above the median of all 40 jokes and at least 70\% of its raters said the punchline makes sense. The median is taken over every joke, not just those selected in the dashboard, so the zone stays fixed when the reader filters by prompt.
+\subsection{Analysis methods}\label{sec:methods}
+\textbf{The funny zone.} A joke is in the funny zone when its surprise score is above the median of all 40 jokes and at least 70\% of its raters said the punchline makes sense. The median is taken over every joke, not just those selected in the dashboard, so the zone stays fixed when the reader filters by prompt.
 
-\subsection{Theory test}
-The inverted-U prediction is tested with an ordinary least-squares regression over all ratings:
+\textbf{Theory test.} The inverted-U prediction is tested with an ordinary least-squares regression over all ratings:
 \begin{equation}
 F_{ij} = \beta_0 + \beta_1 s_j + \beta_2 s_j^2 + \beta_3 M_{ij} + \beta_4 H_{ij} + \varepsilon_{ij},
 \end{equation}
 where $F_{ij}$ is participant $i$'s funniness rating of joke $j$, $s_j$ is the joke's surprise minus the mean surprise, and $M_{ij}$ and $H_{ij}$ indicate that the participant said the punchline made sense or had heard the joke before. Centring $s$ keeps the linear and squared terms from tracking each other and leaves $\beta_2$ and the fitted curve unchanged. A negative $\beta_2$ is the inverted U, with its peak at $\bar{s} - \beta_1/(2\beta_2)$ on the original scale. Each participant contributes 40 ratings, so standard errors are clustered by participant~\cite{cameron2015}, with $t$ tests on $G-1=9$ degrees of freedom. The curve drawn in the dashboard holds $M$ and $H$ at their sample means.
 
-\subsection{Comparing prompts}
-Ratings on a 1--5 scale are ordinal, so prompts are compared with rank-based tests. A Kruskal--Wallis test~\cite{kruskal1952} asks whether funniness differs across prompts at all. Pairwise Mann--Whitney $U$ tests~\cite{mann1947} then compare each pair, with Holm's correction~\cite{holm1979} for the six comparisons and the rank-biserial correlation $r = 2U/(n_1 n_2) - 1$ as the effect size. A chi-square test asks whether the share of ``bland'' ratings depends on the prompt. These tests treat ratings as independent, so we read them as a guide; the regression is the analysis that accounts for repeated ratings.
+\textbf{Comparing prompts.} Ratings on a 1--5 scale are ordinal, so prompts are compared with rank-based tests. A Kruskal--Wallis test~\cite{kruskal1952} asks whether funniness differs across prompts at all. Pairwise Mann--Whitney $U$ tests~\cite{mann1947} then compare each pair, with Holm's correction~\cite{holm1979} for the six comparisons and the rank-biserial correlation $r = 2U/(n_1 n_2) - 1$ as the effect size. A chi-square test asks whether the share of ``bland'' ratings depends on the prompt. These tests treat ratings as independent, so we read them as a guide; the regression is the analysis that accounts for repeated ratings.
 
-\subsection{Rater agreement}
-Agreement is measured with ICC(2,$k$), the two-way random-effects, absolute-agreement intraclass correlation for the mean of $k$ raters~\cite{shrout1979}:
+\textbf{Rater agreement.} Agreement is measured with ICC(2,$k$), the two-way random-effects, absolute-agreement intraclass correlation for the mean of $k$ raters~\cite{shrout1979}:
 \begin{equation}
 \mathrm{ICC}(2,k) = \frac{MS_R - MS_E}{MS_R + (MS_C - MS_E)/n},
 \end{equation}
 where $MS_R$, $MS_C$ and $MS_E$ are the mean squares for jokes, raters and error and $n$ is the number of jokes. Values are labelled with the bands of Koo and Li~\cite{koo2016}: below 0.5 poor, 0.5--0.75 moderate, 0.75--0.9 good, above 0.9 excellent.
 
-% =====================================================================
-\section{The Dashboard}\label{sec:dashboard}
+\subsection{The dashboard}\label{sec:dashboard}
 
 \begin{figure}[t]
 \centering
@@ -141,8 +136,7 @@ The dashboard is a Streamlit app with Plotly charts, built on pandas, SciPy and 
 
 \textbf{Updating and testing.} Loaded data is cached with a key that includes each file's modification time and size, so replacing either CSV updates every number on the next refresh. A suite of 24 \texttt{pytest} tests checks the loader and the statistics against a two-participant, four-joke dataset whose answers were worked out by hand, and checks the ICC against the worked example of Shrout and Fleiss~\cite{shrout1979}.
 
-% =====================================================================
-\section{Verifying the System}\label{sec:verify}
+\subsection{Verifying the system}\label{sec:verify}
 
 Beyond the unit tests, we checked the running app end to end.
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
@@ -154,7 +148,7 @@ Beyond the unit tests, we checked the running app end to end.
 The new-data check exposed a real bug. Streamlit's cache does not hash function arguments whose names begin with an underscore, so the argument carrying the files' modification times was ignored and replaced files never reloaded. Renaming the argument fixed it, and the check now passes.
 
 % =====================================================================
-\section{Results on the Simulated Dataset}\label{sec:results}
+\section{Our Analysis}\label{sec:analysis}
 
 \begin{table}[t]
 \caption{Results by prompt (simulated data)}
@@ -180,9 +174,10 @@ The new-data check exposed a real bug. Streamlit's cache does not hash function 
 \label{fig:zone}
 \end{figure}
 
-Table~\ref{tab:prompts} summarises the 400 simulated ratings by prompt. Overall mean funniness is 2.51 out of 5 and 58.5\% of ratings call the joke bland.
+We ran the pipeline of Section~\ref{sec:methods} on the simulated dataset described in Section~\ref{sec:design}. Table~\ref{tab:prompts} summarises its 400 ratings by prompt. Overall mean funniness is 2.51 out of 5 and 58.5\% of ratings call the joke bland.
 
-\textbf{The funny zone.} Only 10 of the 40 jokes (25\%) are both surprising and sensible (Fig.~\ref{fig:zone}). Five come from prompt~B, four from~C, one from~D and none from~A. The prompts spread out along a trade-off. Prompt~A's jokes make sense to 97\% of raters but have the lowest surprise (2.52), 72\% of its ratings say the joke was heard before, and it produced only 4 distinct jokes out of 10, the same repetition reported in~\cite{jentzsch2023}. Prompt~D's jokes are the most surprising (5.61) and the least bland, but they make sense to only 50\% of raters. Jokes inside the zone average 2.75 against 2.43 for those outside.
+\subsection{The funny zone}
+Only 10 of the 40 jokes (25\%) are both surprising and sensible (Fig.~\ref{fig:zone}). Five come from prompt~B, four from~C, one from~D and none from~A. The prompts spread out along a trade-off. Prompt~A's jokes make sense to 97\% of raters but have the lowest surprise (2.52), 72\% of its ratings say the joke was heard before, and it produced only 4 distinct jokes out of 10, the same repetition reported in~\cite{jentzsch2023}. Prompt~D's jokes are the most surprising (5.61) and the least bland, but they make sense to only 50\% of raters. Jokes inside the zone average 2.75 against 2.43 for those outside.
 
 \begin{figure}[t]
 \centering
@@ -206,9 +201,11 @@ Term & Coef. & SE & $t$ & $p$ & 95\% CI \\
 \end{tabular}
 \end{table}
 
-\textbf{Theory test.} The squared surprise term is negative and significant ($\beta_2=-0.091$, $p<0.001$; Table~\ref{tab:regression}), which is the inverted U the theory predicts. The fitted peak lies at a surprise of 4.52, inside the observed range of 2.22 to 6.45 (Fig.~\ref{fig:theory}). A punchline that makes sense adds 1.28 points and a joke the rater has heard before costs 0.50 points. The model explains 35\% of the variation in individual ratings.
+\subsection{Theory test}
+The squared surprise term is negative and significant ($\beta_2=-0.091$, $p<0.001$; Table~\ref{tab:regression}), which is the inverted U the theory predicts. The fitted peak lies at a surprise of 4.52, inside the observed range of 2.22 to 6.45 (Fig.~\ref{fig:theory}). A punchline that makes sense adds 1.28 points and a joke the rater has heard before costs 0.50 points. The model explains 35\% of the variation in individual ratings.
 
-\textbf{Prompt comparison.} Funniness differs across prompts (Kruskal--Wallis $H=8.69$, $df=3$, $p=0.034$), but every prompt averages below the scale midpoint of 3. Prompt~C is rated funniest (2.71) and~D least funny (2.37). After Holm correction only C versus D is significant ($p=0.029$, $r=0.22$); A versus C ($p=0.020$ before correction) is not. The share of bland ratings depends strongly on the prompt ($\chi^2=49.1$, $df=3$, $p<0.001$), falling from 83\% for~A to 36\% for~D.
+\subsection{Comparing prompts}
+Funniness differs across prompts (Kruskal--Wallis $H=8.69$, $df=3$, $p=0.034$), but every prompt averages below the scale midpoint of 3. Prompt~C is rated funniest (2.71) and~D least funny (2.37). After Holm correction only C versus D is significant ($p=0.029$, $r=0.22$); A versus C ($p=0.020$ before correction) is not. The share of bland ratings depends strongly on the prompt ($\chi^2=49.1$, $df=3$, $p<0.001$), falling from 83\% for~A to 36\% for~D.
 
 \begin{figure}[t]
 \centering
@@ -217,23 +214,28 @@ Term & Coef. & SE & $t$ & $p$ & 95\% CI \\
 \label{fig:heatmap}
 \end{figure}
 
-\textbf{Agreement.} ICC(2,$k$) is 0.08, poor on the Koo and Li bands. Participants' mean ratings range only from about 2.3 to 2.8. Fig.~\ref{fig:heatmap} shows why the two results can coexist. At the level of prompts the panel is fairly consistent, with prompt~C on top for most raters. At the level of single jokes, which is what the ICC measures, the raters disagree, so the panel's average does little to separate one joke from another.
+\subsection{Rater agreement}
+ICC(2,$k$) is 0.08, poor on the Koo and Li bands. Participants' mean ratings range only from about 2.3 to 2.8. Fig.~\ref{fig:heatmap} shows why the two results can coexist. At the level of prompts the panel is fairly consistent, with prompt~C on top for most raters. At the level of single jokes, which is what the ICC measures, the raters disagree, so the panel's average does little to separate one joke from another.
 
-% =====================================================================
-\section{Discussion and Limitations}
+\subsection{Discussion and limitations}
 
 If real ratings showed the same pattern, it would support the funny-zone explanation of blandness. The replication prompt gives safe, familiar jokes that sit left of the curve's peak. Asking outright for originality overshoots it: the jokes become surprising but often stop making sense. Prompts that add novelty in a constrained way, a higher temperature or a given topic, land in the zone most often. Prompting for surprise alone would then not be enough; the punchline also has to resolve.
 
 The main limitation is that the data are simulated, so no claim about real AI jokes follows from these numbers. Several design choices also need checking on real data. GPT-2 surprisal is only a proxy for perceived surprise and depends on where the setup ends and the punchline begins. The median cutoff and the 70\% threshold that define the zone are conventions; the dashboard keeps them visible, but a sensitivity analysis should vary them. The rank-based tests ignore the repeated-measures structure; a mixed model with crossed random effects for participants and jokes would be the stronger analysis. With ten raters, agreement as low as the simulated ICC would mean the panel needs more raters or clearer rating instructions.
 
-Future work follows directly. The first step is to collect real ratings and rerun the pipeline. Adding a set of human-written jokes would give a baseline, showing whether people's jokes sit nearer the peak of the curve than the model's. Repeating the prompts on several LLMs would show whether the trade-off is a property of one model or of next-token prediction in general.
+% =====================================================================
+\section{Conclusions}\label{sec:conclusions}
+
+We designed a study of why AI jokes are bland, grounded in incongruity-resolution theory, and built the pipeline and dashboard to analyse it. The system validates its inputs, tests the inverted-U prediction with an appropriate regression, and turns each result into a plainly worded, colour-blind-safe chart that updates when the data changes. On simulated data with the study's design it reports a clear trade-off between surprise and sense across prompts.
+
+Future work follows directly. The first step is to collect real ratings and run the same pipeline on them unchanged. Adding a set of human-written jokes would give a baseline, showing whether people's jokes sit nearer the peak of the curve than the model's. Repeating the prompts on several LLMs would show whether the trade-off is a property of one model or of next-token prediction in general.
 
 % =====================================================================
-\section{Conclusion}
-
-We designed a study of why AI jokes are bland, grounded in incongruity-resolution theory, and built the pipeline and dashboard to analyse it. The system validates its inputs, tests the inverted-U prediction with an appropriate regression, and turns each result into a plainly worded, colour-blind-safe chart that updates when the data changes. On simulated data with the study's design it reports a clear trade-off between surprise and sense across prompts. The next step is to collect real ratings and run the same pipeline on them unchanged.
-
-% =====================================================================
+% References is numbered section 6, as the course outline asks. The
+% bibliography's own unnumbered heading is swallowed inside the group.
+\section{References}
+\begingroup
+\renewcommand\section[2]{}
 \begin{thebibliography}{99}
 \footnotesize
 \setlength{\itemsep}{0pt}
@@ -275,5 +277,6 @@ T.~K. Koo and M.~Y. Li, ``A guideline of selecting and reporting intraclass corr
 S.~Seabold and J.~Perktold, ``Statsmodels: Econometric and statistical modeling with Python,'' in \emph{Proc. 9th Python Sci. Conf.}, 2010, pp.~92--96.
 
 \end{thebibliography}
+\endgroup
 
 \end{document}
